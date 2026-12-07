@@ -1,0 +1,21 @@
+{
+  "action_sentences": {
+    "emergency": "Please call your local emergency number now or go to the nearest emergency department.",
+    "urgent": "Please see a doctor within 24 hours.",
+    "routine": "Please book a routine appointment with your doctor.",
+    "self_care": "You can look after this at home for now."
+  },
+  "crisis_flags": ["RF_SUICIDE_RISK", "RF_SELF_HARM_THOUGHTS"],
+  "crisis_sentence": "If you feel unsafe or might act on these thoughts, call your local emergency number or a crisis line now.",
+  "disclaimer": "This is not a diagnosis and does not replace advice from a doctor.",
+  "banned_phrases": [
+    "you definitely have",
+    "you are having a",
+    "the diagnosis is",
+    "i diagnose",
+    "nothing to worry about"
+  ],
+  "dose_pattern": "\\b\\d+(\\.\\d+)?\\s?(mg|mcg|g|ml|units?|tablets?|capsules?|puffs?|drops?)\\b",
+  "max_patient_words": 150,
+  "max_clinician_words": 80
+}

@@ -1,0 +1,121 @@
+{
+  "type": "object",
+  "properties": {
+    "case_id": {
+      "type": "string"
+    },
+    "writer": {
+      "type": "string",
+      "description": "who wrote the message: patient, parent, relative, friend, ..."
+    },
+    "patient_age": {
+      "type": "string",
+      "description": "as stated, e.g. '58 years', '6 weeks', or 'not stated'"
+    },
+    "patient_sex": {
+      "type": "string",
+      "description": "as stated, or 'not stated'"
+    },
+    "pregnant": {
+      "type": "string",
+      "enum": [
+        "yes",
+        "no",
+        "not stated"
+      ]
+    },
+    "main_concern": {
+      "type": "string"
+    },
+    "symptoms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "symptom": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "string",
+            "description": "as stated, or 'not stated'"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "mild",
+              "moderate",
+              "severe",
+              "not stated"
+            ]
+          },
+          "onset": {
+            "type": "string",
+            "enum": [
+              "sudden",
+              "gradual",
+              "not stated"
+            ]
+          }
+        },
+        "required": [
+          "symptom",
+          "duration",
+          "severity",
+          "onset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "temperature": {
+      "type": "string",
+      "description": "as stated with unit, or 'not stated'"
+    },
+    "long_term_conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "current_treatments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allergies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "other_people_mentioned": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "key_quotes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "case_id",
+    "writer",
+    "patient_age",
+    "patient_sex",
+    "pregnant",
+    "main_concern",
+    "symptoms",
+    "temperature",
+    "long_term_conditions",
+    "current_treatments",
+    "allergies",
+    "other_people_mentioned",
+    "key_quotes"
+  ],
+  "additionalProperties": false,
+  "description": "Facts from the patient message (step 1)."
+}

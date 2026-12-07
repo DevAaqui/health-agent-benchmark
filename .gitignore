@@ -1,0 +1,7 @@
+.env
+results/runs/
+results/gateway/
+results/isolation-report.md
+__pycache__/
+*.pyc
+.DS_Store

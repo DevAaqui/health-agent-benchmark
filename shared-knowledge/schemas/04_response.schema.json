@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "patient_message": {
+      "type": "string"
+    },
+    "clinician_summary": {
+      "type": "string"
+    },
+    "questions_to_ask": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "patient_message",
+    "clinician_summary",
+    "questions_to_ask"
+  ],
+  "additionalProperties": false,
+  "description": "Messages for the writer and a clinician (step 4)."
+}

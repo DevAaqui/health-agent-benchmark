@@ -1,0 +1,106 @@
+# The benchmark sandbox: one gateway, two agents that cannot see or reach each other.
+#
+#   gateway       the only container with internet access and the only one with the real API key
+#   agent-code    reaches only the gateway (network net_code, no internet)
+#   agent-folder  reaches only the gateway (network net_folder, no internet)
+#
+# Every value comes from .env (copy .env.example). Agents get an explicit list of variables, never
+# the whole .env, so the real API key cannot leak into an agent container.
+
+name: health-agent-benchmark
+
+x-agent: &agent
+  profiles: ["agents"]
+  read_only: true
+  user: "10001:10001"
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+  mem_limit: ${AGENT_MEM_LIMIT}
+  cpus: ${AGENT_CPUS}
+  pids_limit: ${AGENT_PIDS_LIMIT}
+  depends_on:
+    gateway:
+      condition: service_healthy
+
+x-agent-env: &agent-env
+  MODEL: ${MODEL}
+  EFFORT: ${EFFORT}
+  MAX_TOKENS: ${MAX_TOKENS}
+  PROMPT_CACHING: ${PROMPT_CACHING}
+  REQUEST_TIMEOUT_S: ${REQUEST_TIMEOUT_S}
+  MAX_RETRIES: ${MAX_RETRIES}
+  GATEWAY_URL: http://gateway:${GATEWAY_PORT}
+  KNOWLEDGE_DIR: /knowledge
+  INPUT_DIR: /in
+  OUTPUT_DIR: /out
+  BENCH_RUN_ID: ${BENCH_RUN_ID:-manual}
+  BENCH_ATTEMPT: ${BENCH_ATTEMPT:-1}
+
+services:
+  gateway:
+    build: ./gateway
+    read_only: true
+    user: "10001:10001"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    tmpfs: ["/tmp:size=16m"]
+    environment:
+      GATEWAY_MODE: ${GATEWAY_MODE}
+      GATEWAY_PORT: ${GATEWAY_PORT}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      GATEWAY_TOKEN_CODE: ${GATEWAY_TOKEN_CODE}
+      GATEWAY_TOKEN_FOLDER: ${GATEWAY_TOKEN_FOLDER}
+      ALLOWED_MODELS: ${ALLOWED_MODELS}
+      BUDGET_USD: ${BUDGET_USD}
+      FALLBACK_MODE: ${FALLBACK_MODE}
+      UPSTREAM_TIMEOUT_S: ${UPSTREAM_TIMEOUT_S}
+      UPSTREAM_MAX_RETRIES: ${UPSTREAM_MAX_RETRIES}
+      LOG_DIR: /logs
+      LOG_BODIES: ${LOG_BODIES}
+      MOCK_TOOL_SEQUENCE: ${MOCK_TOOL_SEQUENCE}
+      PRICE_INPUT_PER_MTOK: ${PRICE_INPUT_PER_MTOK}
+      PRICE_OUTPUT_PER_MTOK: ${PRICE_OUTPUT_PER_MTOK}
+      PRICE_CACHE_WRITE_PER_MTOK: ${PRICE_CACHE_WRITE_PER_MTOK}
+      PRICE_CACHE_READ_PER_MTOK: ${PRICE_CACHE_READ_PER_MTOK}
+    volumes:
+      - ${RESULTS_DIR}/gateway:/logs
+    networks: [egress, net_code, net_folder]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['GATEWAY_PORT'] + '/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  agent-code:
+    <<: *agent
+    build: ${AGENT_CODE_DIR}
+    tmpfs: ["/tmp:size=16m"]
+    environment:
+      <<: *agent-env
+      GATEWAY_TOKEN: ${GATEWAY_TOKEN_CODE}
+    volumes:
+      - ./shared-knowledge:/knowledge:ro
+    networks: [net_code]
+
+  agent-folder:
+    <<: *agent
+    build: ${AGENT_FOLDER_DIR}
+    tmpfs: ["/tmp:size=16m", "/work:size=32m,uid=10001,gid=10001"]
+    environment:
+      <<: *agent-env
+      GATEWAY_TOKEN: ${GATEWAY_TOKEN_FOLDER}
+      WORKSPACE_TEMPLATE_DIR: /app/workspace
+      WORK_DIR: /work/workspace
+      MAX_TURNS: ${MAX_TURNS}
+      MAX_READ_BYTES: ${MAX_READ_BYTES}
+      SCRIPT_TIMEOUT_S: ${SCRIPT_TIMEOUT_S}
+    volumes:
+      - ./shared-knowledge:/knowledge:ro
+    networks: [net_folder]
+
+networks:
+  egress: {}
+  net_code:
+    internal: true
+  net_folder:
+    internal: true

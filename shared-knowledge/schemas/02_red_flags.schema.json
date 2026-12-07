@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "properties": {
+    "red_flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "RF_CHEST_PAIN",
+              "RF_STROKE",
+              "RF_SEVERE_BREATHING",
+              "RF_ANAPHYLAXIS",
+              "RF_UNCONSCIOUS_SEIZURE",
+              "RF_SEVERE_BLEEDING",
+              "RF_SUICIDE_RISK",
+              "RF_THUNDERCLAP_HEADACHE",
+              "RF_MENINGITIS_SIGNS",
+              "RF_INFANT_FEVER",
+              "RF_FEVER_CHEMO",
+              "RF_PREGNANCY_EMERGENCY",
+              "RF_SELF_HARM_THOUGHTS",
+              "RF_KIDNEY_INFECTION",
+              "RF_DEHYDRATION",
+              "RF_SPREADING_INFECTION",
+              "RF_PERSISTENT_FEVER",
+              "RF_EYE_PAIN_VISION",
+              "RF_DRUG_RASH"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rows_checked": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "red_flags",
+    "rows_checked"
+  ],
+  "additionalProperties": false,
+  "description": "Red flags whose criteria are met (step 2)."
+}

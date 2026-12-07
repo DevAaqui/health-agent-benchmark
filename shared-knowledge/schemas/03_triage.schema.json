@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "properties": {
+    "urgency": {
+      "type": "string",
+      "enum": [
+        "emergency",
+        "urgent",
+        "routine",
+        "self_care"
+      ]
+    },
+    "rule_applied": {
+      "type": "string",
+      "description": "e.g. 'Rule 1', 'Rule 3c'"
+    },
+    "high_risk_group": {
+      "type": "boolean"
+    },
+    "high_risk_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rationale": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "urgency",
+    "rule_applied",
+    "high_risk_group",
+    "high_risk_reasons",
+    "rationale"
+  ],
+  "additionalProperties": false,
+  "description": "Urgency decision (step 3)."
+}
