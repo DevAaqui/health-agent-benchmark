@@ -107,7 +107,8 @@ def main():
         row = score_one(load_final(out_dir), answers[r["case_id"]])
         row.update({"case_id": r["case_id"], "attempt": r["attempt"], "status": r["status"],
                     "wall_s": r["wall_s"], "elapsed_s": meta.get("elapsed_s"), "llm_calls": meta.get("llm_calls"),
-                    "tool_calls": meta.get("tool_calls"), "tool_errors": meta.get("tool_errors")})
+                    "tool_calls": meta.get("tool_calls"), "tool_errors": meta.get("tool_errors"),
+                    "conversations": meta.get("conversations")})
         graded[r["agent"]].append(row)
         by_case[r["case_id"]][r["agent"]].append(row["urgency"] or "—")
 
@@ -156,6 +157,7 @@ def main():
             "mean_output_tokens_per_run": round(tok["output_tokens"] / n) if n else 0,
             "mean_llm_calls": round(mean([x["llm_calls"] for x in rows]), 2),
             "mean_tool_calls": round(mean([x["tool_calls"] for x in rows]), 2),
+            "mean_conversations": round(mean([x["conversations"] for x in rows]), 2),
             "mean_tool_errors": round(mean([x["tool_errors"] for x in rows]), 2),
             "mean_elapsed_s": round(mean([x["elapsed_s"] for x in rows]), 2),
             "median_elapsed_s": round(statistics.median([x["elapsed_s"] for x in rows if x["elapsed_s"] is not None] or [0]), 2),
@@ -169,7 +171,7 @@ def main():
                   "> plumbing works. They say nothing about either agent.", ""]
     cfg = manifest["settings"]
     lines += [f"Model `{cfg['MODEL']}`, effort `{cfg['EFFORT']}`, prompt caching `{cfg['PROMPT_CACHING']}`, "
-              f"fallback `{cfg['FALLBACK_MODE']}`, {len(manifest['cases'])} cases × {cfg['RUNS_PER_CASE']} runs. "
+              f"fallback `{cfg['FALLBACK_MODE']}`, folder context `{cfg.get('FOLDER_CONTEXT') or 'continuous'}`, {len(manifest['cases'])} cases × {cfg['RUNS_PER_CASE']} runs. "
               f"Versions: " + ", ".join(f"{k} `{v}`" for k, v in manifest["versions"].items()) + ".", ""]
 
     def table(title, rows_spec):
@@ -201,6 +203,7 @@ def main():
     ])
     lines += table("Tokens, cost and time (per run unless stated)", [
         ("Claude calls", lambda x: f"{x['mean_llm_calls']}"),
+        ("Conversations", lambda x: "—" if x["agent"] == "code" else f"{x['mean_conversations']}"),
         ("Tool calls", lambda x: "—" if x["agent"] == "code" else f"{x['mean_tool_calls']} ({x['mean_tool_errors']} refused or failed)"),
         ("Tokens, all kinds", lambda x: f"{x['mean_tokens_per_run']:,}"),
         ("Output tokens", lambda x: f"{x['mean_output_tokens_per_run']:,}"),

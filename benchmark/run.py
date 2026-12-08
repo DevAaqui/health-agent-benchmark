@@ -68,7 +68,7 @@ def main():
         "started": datetime.now().isoformat(timespec="seconds"),
         "settings": {k: settings.get(k) for k in (
             "GATEWAY_MODE", "FALLBACK_MODE", "MODEL", "EFFORT", "MAX_TOKENS", "PROMPT_CACHING",
-            "MAX_TURNS", "MAX_READ_BYTES", "RUNS_PER_CASE", "AGENTS", "AGENT_MEM_LIMIT", "AGENT_CPUS",
+            "FOLDER_CONTEXT", "MAX_TURNS", "MAX_READ_BYTES", "RUNS_PER_CASE", "AGENTS", "AGENT_MEM_LIMIT", "AGENT_CPUS",
             "PRICE_INPUT_PER_MTOK", "PRICE_OUTPUT_PER_MTOK", "PRICE_CACHE_WRITE_PER_MTOK",
             "PRICE_CACHE_READ_PER_MTOK")},
         "cases": [c["case_id"] for c in cases],

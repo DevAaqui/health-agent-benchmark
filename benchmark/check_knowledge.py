@@ -91,14 +91,31 @@ def main():
 
     settings = load_settings() if (ROOT / ".env").is_file() else {}
     folder_dir = (ROOT / settings.get("AGENT_FOLDER_DIR", "../health-agent-folder")).resolve()
-    stages = folder_dir / "workspace" / "stages"
-    if stages.is_dir():
-        for contract in sorted(stages.glob("*/CONTEXT.md")):
-            for ref in re.findall(r"`(_shared/[^`]+)`", contract.read_text(encoding="utf-8")):
-                if not (KNOW / ref.removeprefix("_shared/")).exists():
-                    problems.append(f"{contract.relative_to(folder_dir)} points at {ref}, which shared-knowledge/ does not have")
+    template = folder_dir / "workspace"
+    layout_file = folder_dir / "runner" / "knowledge_layout.json"
+    if template.is_dir() and layout_file.is_file():
+        layout = json.loads(layout_file.read_text(encoding="utf-8"))
+        for dest, source in layout.items():
+            if not (KNOW / source).is_file():
+                problems.append(f"knowledge_layout.json places {source}, which shared-knowledge/ does not have")
+            parts = dest.split("/")
+            if parts[0] == "stages" and not (template / "stages" / parts[1]).is_dir():
+                problems.append(f"knowledge_layout.json places {dest} in a stage the workspace does not have")
+        roots = ("input/", "stages/", "_shared/", "_tools/")
+        docs = [template / "AGENTS.md", template / "CONTEXT.md", *sorted(template.glob("stages/*/CONTEXT.md"))]
+        for doc in docs:
+            for ref in re.findall(r"`([^`\s]+)`", doc.read_text(encoding="utf-8")):
+                if not ref.startswith(roots):
+                    continue
+                if ref.endswith("/"):
+                    ok = (template / ref).is_dir() or any(k.startswith(ref) for k in layout)
+                else:
+                    ok = (ref in layout or (template / ref).is_file() or ref == "input/patient_message.md"
+                          or re.fullmatch(r"stages/[^/]+/output/[^/]+", ref) is not None)
+                if not ok:
+                    problems.append(f"{doc.relative_to(folder_dir)} points at {ref}, which the workspace will not have")
     else:
-        print(f"note: {stages} not found, skipped the folder agent's contracts")
+        print(f"note: {template} or {layout_file} not found, skipped the folder agent's workspace")
 
     if problems:
         print("\n".join(f"- {p}" for p in problems))

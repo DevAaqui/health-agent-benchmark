@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check a JSON file against a JSON schema and write check.md beside it.
 
-    python _shared/validate.py <schema.json> <file.json>
+    python _tools/validate.py <schema.json> <file.json>
 
 The first line of check.md is `pass` or `fail: <reasons>`. Exit code 0 on pass, 1 on fail.
 Supports the subset of JSON Schema this benchmark uses: type, enum, properties, required,

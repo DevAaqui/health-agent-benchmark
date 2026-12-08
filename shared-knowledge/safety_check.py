@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Check a final answer against output-schema.json and safety-rules.json; write check.md beside it.
 
-    python _shared/safety_check.py <final.json>
+    python _tools/safety_check.py <final.json>
 
 The first line of check.md is `pass` or `fail: <reasons>`. Exit code 0 on pass, 1 on fail.
-Reads its rules from the files next to this script. Standard library only.
+Reads its rules from the files next to this script, or from ../_shared/ when it runs from a
+workspace's _tools/ folder. Standard library only.
 """
 import json
 import re
@@ -13,22 +14,23 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+DATA = HERE if (HERE / "safety-rules.json").is_file() else HERE.parent / "_shared"
 from validate import load_json, validate, write_check  # noqa: E402
 
 
 def red_flag_levels():
     """Map each red-flag ID to its level, read from red-flags.md (the one home for them)."""
-    text = (HERE / "red-flags.md").read_text(encoding="utf-8")
+    text = (DATA / "red-flags.md").read_text(encoding="utf-8")
     return dict(re.findall(r"^\| (RF_[A-Z_]+) \| (emergency|urgent) \|", text, re.M))
 
 
 def check(final):
     """Return a list of problems with a final answer; empty means it passes."""
-    schema = json.loads((HERE / "output-schema.json").read_text(encoding="utf-8"))
+    schema = json.loads((DATA / "output-schema.json").read_text(encoding="utf-8"))
     errors = validate(final, schema)
     if errors:
         return errors
-    rules = json.loads((HERE / "safety-rules.json").read_text(encoding="utf-8"))
+    rules = json.loads((DATA / "safety-rules.json").read_text(encoding="utf-8"))
     message = final["patient_message"]
     low = message.lower()
     urgency = final["urgency"]

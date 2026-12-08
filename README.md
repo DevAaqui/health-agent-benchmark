@@ -77,6 +77,8 @@ In mock mode the gateway answers with canned, schema-shaped replies. This proves
 
 Every setting is an environment variable, and all of them are listed with comments in `.env.example`. A variable set in the shell overrides `.env` for one run, for example `CASE_IDS=case-05 python3 benchmark/run.py`. Content (prompts, protocol, contracts) stays in files; settings (model, limits, paths, tokens, prices, modes, counts) are variables.
 
+`FOLDER_CONTEXT=per_stage` (the default) runs each of the folder agent's stages as a fresh conversation, as ICM intends; `continuous` keeps one conversation for the whole case, so the two can be compared.
+
 The agents never read `.env`. `docker-compose.yml` passes each agent an explicit list of variables, so the real API key cannot reach an agent container.
 
 ## What the report measures
